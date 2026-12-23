@@ -1,5 +1,7 @@
 # Bambu Lab
 
+[Browse all Pi Roam plugins by edikabe](https://edikabe.github.io/pi-roam-plugins/)
+
 Watch a Bambu Lab P2S print beside a Pi Roam conversation. The dashboard shows progress, time left, nozzle and bed temperatures, AMS slots and an optional camera preview. An agent can read the latest telemetry, but the plugin gives it no camera or printer control tools.
 
 This is an unofficial, **read-only** macOS integration for one local printer per Pi server. It subscribes to MQTT reports without publishing commands, including `pushall`. It does not slice, start or cancel jobs. No Bambu cloud account is used by the plugin.
