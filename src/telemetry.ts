@@ -8,6 +8,7 @@ import { promisify } from "node:util";
 import type { MqttClient } from "mqtt";
 import mqttCore from "mqtt/lib/client";
 import { ca } from "./ca.ts";
+import { errors, states, unknownFilament } from "./report-values.ts";
 
 type Slot = { id: string; type: string; color: string; product?: string; filamentId?: string; reference?: string };
 function label(value: unknown, pattern: RegExp) {
@@ -55,7 +56,7 @@ function slots(previous: Slot[], ams: unknown) {
 			const product = label(tray.tray_sub_brands, /^[\p{L}\p{N} .+_()/-]{1,64}$/u);
 			const filamentId = label(tray.tray_info_idx, /^[A-Za-z0-9_-]{1,32}$/);
 			const reference = label(tray.tray_id_name, /^[A-Za-z0-9_-]{1,32}$/);
-			byId.set(id, { id, type: type || "Non identifié", color, product, filamentId, reference });
+			byId.set(id, { id, type: type || unknownFilament, color, product, filamentId, reference });
 		}
 	}
 	return [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
@@ -65,7 +66,7 @@ export function reduceReport(old: Status, msg: unknown, now = Date.now()): Statu
 	const p = msg.print;
 	const next = { ...old, updated: now, error: undefined };
 	if (typeof p.gcode_state === "string") next.state = p.gcode_state.slice(0, 40);
-	else if (!old.updated) next.state = "Connectée";
+	else if (!old.updated) next.state = states.connected;
 	for (const [key, field, max] of [
 		["progress", "mc_percent", 100],
 		["remaining", "mc_remaining_time", 100000],
@@ -78,7 +79,7 @@ export function reduceReport(old: Status, msg: unknown, now = Date.now()): Statu
 	next.slots = slots(old.slots ?? [], p.ams) ?? old.slots;
 	return next;
 }
-let current: Status = { state: "En attente" };
+let current: Status = { state: states.pending };
 const listeners = new Set<() => void>();
 export function snapshot() {
 	return JSON.stringify(current);
@@ -116,11 +117,11 @@ export async function credentials() {
 	return { host: String(host), serial: String(serial), password: stdout.trim() };
 }
 async function start(id: number) {
-	let stage = "Vérifier la configuration et le Trousseau";
+	let stage = errors.configuration;
 	try {
 		const { host, serial, password } = await credentials();
 		if (id !== epoch) return;
-		stage = "Erreur MQTT";
+		stage = errors.mqtt;
 		const options = {
 			host,
 			port: 8883,
@@ -153,19 +154,19 @@ async function start(id: number) {
 		const topic = `device/${serial}/report`;
 		c.on("connect", () => {
 			if (id !== epoch) return;
-			emit({ state: "En attente de télémétrie" });
+			emit({ state: states.waitingTelemetry });
 			c.subscribe(topic, (err, grants) => {
 				if (id === epoch && (err || grants?.[0]?.qos === 128))
-					emit({ state: "Hors ligne", error: "Abonnement refusé" });
+					emit({ state: states.offline, error: errors.subscription });
 			});
 		});
 		c.on("error", () => {
-			if (id === epoch) emit({ state: "Hors ligne", error: "Vérifier réseau, certificat et code LAN" });
+			if (id === epoch) emit({ state: states.offline, error: errors.network });
 		});
 		c.on("close", () => {
 			if (id === epoch) {
 				clearTimeout(timer);
-				emit({ state: "Hors ligne", error: current.error });
+				emit({ state: states.offline, error: current.error });
 			}
 		});
 		c.on("message", (name, buf) => {
@@ -180,13 +181,13 @@ async function start(id: number) {
 			if (next === current) return;
 			emit(next);
 			later(() => {
-				if (id === epoch) emit({ state: "Télémétrie expirée" });
+				if (id === epoch) emit({ state: states.stale });
 			}, 90000);
 		});
 	} catch {
 		if (id !== epoch) return;
-		emit({ state: "À configurer", error: stage });
-		if (stage.startsWith("Vérifier")) later(() => void start(id), 30000);
+		emit({ state: states.setup, error: stage });
+		if (stage === errors.configuration) later(() => void start(id), 30000);
 	}
 }
 export function subscribe(fn: () => void) {
@@ -198,6 +199,6 @@ export function subscribe(fn: () => void) {
 		clearTimeout(timer);
 		client?.end(true);
 		client = undefined;
-		current = { state: "En attente" };
+		current = { state: states.pending };
 	};
 }

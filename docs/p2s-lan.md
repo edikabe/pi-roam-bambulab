@@ -1,5 +1,7 @@
 # P2S Combo: local monitoring notes
 
+English · [Français](p2s-lan-fr.md)
+
 A Combo is a P2S with attached accessories. The [Bambu Studio profile](https://github.com/bambulab/BambuStudio/blob/9d78c04efd9d0bb9354c1b7ee547a291c5d9f50e/resources/profiles/BBL/machine/Bambu%20Lab%20P2S.json#L1-L15) identifies the printer as `N7`, not a particular AMS configuration. Use the actual slots reported by the printer. These are implementation references, not a firmware compatibility guarantee.
 
 ## Transport

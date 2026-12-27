@@ -1,38 +1,56 @@
 import { Button, Stack, Text } from "@earendil-works/elanor-react";
 import { type ThingViewProps, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import type { PrinterKind } from "./contract.ts";
 import { messages } from "./messages.ts";
+import { errors, reportKey, states, unknownFilament } from "./report-values.ts";
 
-function metric(value: number | undefined, unit: string) {
-	return value === undefined ? "—" : `${value} ${unit}`;
+function formats(locale = "en") {
+	return {
+		date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "medium" }),
+		percent: new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 3 }),
+		minutes: new Intl.NumberFormat(locale, { style: "unit", unit: "minute" }),
+		temperature: new Intl.NumberFormat(locale, { style: "unit", unit: "celsius" }),
+	};
 }
 
 export function PrinterScreen({ held }: ThingViewProps<typeof PrinterKind, ["status"]>) {
 	const { state, updated, progress, remaining, nozzle, bed, slots, error } = held.data.status;
-	const { t } = useMessages(messages);
+	const { t, locale } = useMessages(messages);
+	const format = useMemo(() => formats(locale), [locale]);
+	const percentage = progress === undefined ? undefined : format.percent.format(progress / 100);
+	const stateKey = reportKey(states, state);
+	const errorKey = error && reportKey(errors, error);
 	return (
 		<Stack gap="small">
 			<Text>
-				<strong>Bambu Lab P2S · {state}</strong>
+				<strong>
+					{t("kindTitle")} · {stateKey ? t(stateKey) : state}
+				</strong>
 			</Text>
 			{held.can.camera && <Camera held={held} />}
-			<Text>{updated === undefined ? t("waiting") : `${t("updated")} · ${new Date(updated).toLocaleString()}`}</Text>
-			{error && <div role="alert">{error}</div>}
+			<Text>{updated === undefined ? t("waiting") : `${t("updated")} · ${format.date.format(updated)}`}</Text>
+			{error && <div role="alert">{errorKey ? t(errorKey) : error}</div>}
 			<Text>
-				{t("progress")} · {metric(progress, "%")}
+				{t("progress")} · {percentage ?? "—"}
 			</Text>
 			{progress !== undefined && (
-				<progress style={{ width: "100%" }} aria-label={t("progress")} value={progress} max={100} />
+				<progress
+					style={{ width: "100%" }}
+					aria-label={t("progress")}
+					aria-valuetext={percentage}
+					value={progress}
+					max={100}
+				/>
 			)}
 			<Text>
-				{t("remaining")} · {metric(remaining, "min")}
+				{t("remaining")} · {remaining === undefined ? "—" : format.minutes.format(remaining)}
 			</Text>
 			<Text>
-				{t("nozzle")} · {metric(nozzle, "°C")}
+				{t("nozzle")} · {nozzle === undefined ? "—" : format.temperature.format(nozzle)}
 			</Text>
 			<Text>
-				{t("bed")} · {metric(bed, "°C")}
+				{t("bed")} · {bed === undefined ? "—" : format.temperature.format(bed)}
 			</Text>
 			<Text>
 				<strong>AMS</strong>
@@ -50,7 +68,17 @@ export function PrinterScreen({ held }: ThingViewProps<typeof PrinterKind, ["sta
 								backgroundColor: color,
 							}}
 						/>
-						<Text>{[id, product ?? type, reference, filamentId, color].filter(Boolean).join(" · ")}</Text>
+						<Text>
+							{[
+								id,
+								product ?? (type === unknownFilament ? t("unknownFilament") : type),
+								reference,
+								filamentId,
+								color,
+							]
+								.filter(Boolean)
+								.join(" · ")}
+						</Text>
 					</div>
 				))
 			) : (

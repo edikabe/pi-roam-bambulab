@@ -1,5 +1,7 @@
 # Contributing
 
+English · [Français](CONTRIBUTING.fr.md)
+
 ## Install development tools
 
 Use Node.js 26.15.1 or later and the Pi Roam 1.10.0 SDK. This SDK version was not available on the public npm registry during testing. A plain `npm install` may fail with `E404`.
@@ -21,3 +23,5 @@ npm run test:page
 This setup uses the installed SDK without saving machine-specific paths in the manifest. The local npm lockfile is ignored because it may contain those paths. Do not commit the runtime. Run `npm run format` to format the code. Review changes before committing.
 
 Tests simulate reports, permissions and camera frames. No printer or LAN code is needed. The test resolver in `scripts/` provides browser test libraries to the SDK. Keep MQTT passive and never include real device reports, identifiers or frames in fixtures.
+
+For every interface change, update English and French together. Check both languages in Pi Roam, including errors and accessible labels.
