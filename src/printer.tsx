@@ -1,26 +1,14 @@
 import { Button, Stack, Text } from "@earendil-works/elanor-react";
-import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
-import { MonitoringIcon, type ThingViewProps, thingPage, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { type ThingViewProps, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useEffectEvent, useState } from "react";
-import { Dashboard, PrinterKind } from "./contract.ts";
+import type { PrinterKind } from "./contract.ts";
 import { messages } from "./messages.ts";
-
-export default defineFacet((_host, self) => {
-	thingPage(self, PrinterKind, {
-		title: messages.message("kindTitle"),
-		icon: MonitoringIcon,
-		views: [
-			{ id: Dashboard, title: messages.message("view"), area: "main", component: PrinterScreen, read: ["status"] },
-		],
-	});
-	self.contribute(Translations, messages.translations);
-});
 
 function metric(value: number | undefined, unit: string) {
 	return value === undefined ? "—" : `${value} ${unit}`;
 }
 
-function PrinterScreen({ held }: ThingViewProps<typeof PrinterKind, ["status"]>) {
+export function PrinterScreen({ held }: ThingViewProps<typeof PrinterKind, ["status"]>) {
 	const { state, updated, progress, remaining, nozzle, bed, slots, error } = held.data.status;
 	const { t } = useMessages(messages);
 	return (

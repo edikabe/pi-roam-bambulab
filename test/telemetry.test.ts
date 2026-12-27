@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { reduceReport } from "../telemetry.ts";
+import { reduceReport } from "../src/telemetry.ts";
 
 const initial = { state: "En attente" };
 const report = (fields: object) => ({ print: { command: "push_status", ...fields } });

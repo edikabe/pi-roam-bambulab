@@ -49,7 +49,7 @@ Check `state`, `error` and `updated` (Unix milliseconds) before using `progress`
 
 Everyone with Read sees the same printer telemetry, including material and color. Camera access is separate. Restrict workspace membership and access to the Pi host: the plugin runs as trusted server code and reads the LAN code. Do not share real reports, frames, serials or LAN details in issues.
 
-The MQTT connection uses TLS 1.2 on port 8883, checks the serial as the server name and trusts the public BBL root in `ca.ts` ([source](https://github.com/greghesp/ha-bambulab/blob/596555141453a94cd109e6bc1d9bbde70e462fe8/custom_components/bambu_lab/pybambu/certs/bambu.cert), SHA-256 `030BCA81CECE18B7EFF3CFD2B75D09D3EFCA893BC069609E37FA04257FE4D840`). Never disable certificate verification to troubleshoot a failed connection.
+The MQTT connection uses TLS 1.2 on port 8883, checks the serial as the server name and trusts the public BBL root in `src/ca.ts` ([source](https://github.com/greghesp/ha-bambulab/blob/596555141453a94cd109e6bc1d9bbde70e462fe8/custom_components/bambu_lab/pybambu/certs/bambu.cert), SHA-256 `030BCA81CECE18B7EFF3CFD2B75D09D3EFCA893BC069609E37FA04257FE4D840`). Never disable certificate verification to troubleshoot a failed connection.
 
 Upgrading from a different plugin ID? Recreate the Thing and its permissions, use the new Keychain service name and update tool references. Pi Roam does not transfer panels between plugin IDs. The printer JSON path is unchanged.
 

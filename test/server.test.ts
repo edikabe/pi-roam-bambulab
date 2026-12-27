@@ -3,9 +3,9 @@ import { it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context, until } from "@earendil-works/pi-roam/v1";
 import { kindServer, within } from "@earendil-works/pi-roam/v1/testing";
-import { PrinterKind } from "../contract.ts";
-import { bambulabPlugin } from "../plugin.ts";
-import { printerServer } from "../server.ts";
+import { PrinterKind } from "../src/contract.ts";
+import { bambulabPlugin } from "../src/plugin.ts";
+import { printerServer } from "../src/server.ts";
 
 it("shares a live report with viewers and releases the subscription on shutdown", async () => {
 	let report = { state: "IDLE", progress: 0 };

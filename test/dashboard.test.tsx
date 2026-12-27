@@ -5,8 +5,8 @@ import { ids } from "@earendil-works/pi-roam/v1/testing";
 import { pageStandIns, standIn, standInValue } from "@earendil-works/pi-roam/v1/testing/page";
 import { PageView, usePageView } from "@earendil-works/pi-roam/v1/web";
 import { waitFor } from "@testing-library/dom";
-import { Dashboard, PrinterKind, type Status } from "../contract.ts";
-import printerWeb from "../web.tsx";
+import { Dashboard, PrinterKind, type Status } from "../src/contract.ts";
+import printerWeb from "../src/web.tsx";
 
 function Page() {
 	return <PageView current page={usePageView()} />;
